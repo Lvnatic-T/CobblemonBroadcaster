@@ -8,6 +8,7 @@ import com.cobblemon.mod.common.api.events.entity.SpawnEvent
 import com.cobblemon.mod.common.api.pokemon.aspect.AspectProvider
 import com.cobblemon.mod.common.api.reactive.ObservableSubscription
 import com.cobblemon.mod.common.api.spawning.position.SpawnablePosition
+import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawner
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
 import me.novoro.cobblemonbroadcaster.util.LangManager
 import me.novoro.cobblemonbroadcaster.util.LabelHelper
@@ -19,11 +20,11 @@ import net.minecraft.server.network.ServerPlayerEntity
 import net.minecraft.server.world.ServerWorld
 import net.minecraft.util.Identifier
 import net.minecraft.util.math.BlockPos
+import java.util.UUID
 
 class SpawnEvent {
 
     //TODO Add Multiple Spec-Support (Shiny Legendary, Legendary Galarian, etc.)
-    //TODO Option to send it to player it spawns on vs Global
     var spawnEvent: ObservableSubscription<SpawnEvent<PokemonEntity>>? = null
     var snackSpawnEvent: ObservableSubscription<PokeSnackSpawnPokemonEvent.Post>? = null
 
@@ -39,17 +40,17 @@ class SpawnEvent {
             if (event.spawnablePosition.spawner.name.startsWith("poke_snack")
                 || event.isCanceled) return@subscribe
 
-            handleSpawn(event.entity, event.spawnablePosition)
+            handleSpawn(event.entity, event.spawnablePosition, (event.spawnablePosition.spawner as? PlayerSpawner)?.uuid)
         }
         snackSpawnEvent = CobblemonEvents.POKE_SNACK_SPAWN_POKEMON_POST.subscribe(priority = Priority.LOWEST) { event ->
-            handleSpawn(event.pokemonEntity, event.spawnAction.spawnablePosition, true)
+            handleSpawn(event.pokemonEntity, event.spawnAction.spawnablePosition, event.pokeSnackBlockEntity.placedBy, true)
         }
     }
 
-    private fun handleSpawn(pokemonEntity: PokemonEntity, spawnablePosition: SpawnablePosition, isSnack: Boolean = false) {
+    private fun handleSpawn(pokemonEntity: PokemonEntity, spawnablePosition: SpawnablePosition, playerId: UUID?, isSnack: Boolean = false) {
         // Blacklist Stuff
-        val world = pokemonEntity.world as? ServerWorld
-        val worldName = world?.registryKey?.value.toString()
+        val world = pokemonEntity.world as? ServerWorld ?: return
+        val worldName = world.registryKey.value.toString()
         if (BlacklistedWorlds.isBlacklisted(worldName)) return
 
         // Aspects and Labels
@@ -62,6 +63,7 @@ class SpawnEvent {
         allIdentifiers.addAll(label)
 
         val pos = spawnablePosition.position
+        val targetPlayer = playerId?.let { world.server.playerManager.getPlayer(it) }
 
         // Debugging: Log all aspects of the Pokémon
         SimpleLogger.debug("Pokemon ${pokemonEntity.pokemon.species.name} spawned by ${spawnablePosition.spawner.name} has aspects: $aspects, labels: $label")
@@ -70,20 +72,20 @@ class SpawnEvent {
         BroadcastConfig.categories.forEach { customCategory ->
             if (customCategory !in setOf("shiny", "legendary", "mythical", "ultrabeast")) {
                 if (customCategory in allIdentifiers) {
-                    if (handleCategory(pokemonEntity, spawnablePosition.spawner.name, customCategory, pos, isSnack) { true }) return
+                    if (handleCategory(pokemonEntity, targetPlayer, customCategory, pos, isSnack) { true }) return
                 }
             }
         }
 
-        if (handleCategory(pokemonEntity, spawnablePosition.spawner.name, "mythical", pos, isSnack) { pokemonEntity.pokemon.isMythical() }) return
-        if (handleCategory(pokemonEntity, spawnablePosition.spawner.name, "legendary", pos, isSnack) { pokemonEntity.pokemon.isLegendary() }) return
-        if (handleCategory(pokemonEntity, spawnablePosition.spawner.name, "ultrabeast", pos, isSnack) { pokemonEntity.pokemon.isUltraBeast() }) return
-        if (handleCategory(pokemonEntity, spawnablePosition.spawner.name, "shiny", pos, isSnack) { pokemonEntity.pokemon.shiny }) return
+        if (handleCategory(pokemonEntity, targetPlayer, "mythical", pos, isSnack) { pokemonEntity.pokemon.isMythical() }) return
+        if (handleCategory(pokemonEntity, targetPlayer, "legendary", pos, isSnack) { pokemonEntity.pokemon.isLegendary() }) return
+        if (handleCategory(pokemonEntity, targetPlayer, "ultrabeast", pos, isSnack) { pokemonEntity.pokemon.isUltraBeast() }) return
+        if (handleCategory(pokemonEntity, targetPlayer, "shiny", pos, isSnack) { pokemonEntity.pokemon.shiny }) return
     }
 
     private fun handleCategory(
         pokemonEntity: PokemonEntity,
-        spawnerName: String,
+        targetPlayer: ServerPlayerEntity?,
         category: String,
         spawnPos: BlockPos,
         isSnack: Boolean,
@@ -104,7 +106,7 @@ class SpawnEvent {
         val replacements = mapOf(
             "pokemon" to pokemonEntity.pokemon.species.name,
             "gender" to PlaceholderUtils.getGenderReplacements(pokemonEntity),
-            "player" to spawnerName,
+            "player" to (targetPlayer?.name?.string ?: "Unknown"),
             "x" to spawnPos.x.toString(),
             "y" to spawnPos.y.toString(),
             "z" to spawnPos.z.toString(),
@@ -115,19 +117,12 @@ class SpawnEvent {
         val isGlobalAlert = BroadcastConfig.isGlobal(category)
 
         // Send message based on broadcast setting
-        if (isGlobalAlert || isSnack) {
-            pokemonEntity.server?.playerManager?.playerList?.forEach { player ->
-                LangManager.send(player as ServerPlayerEntity, langKey, replacements)
+        if (isGlobalAlert) {
+            world.server.playerManager.playerList.forEach { player ->
+                LangManager.send(player, langKey, replacements)
             }
-        }
-        else {
-            val targetPlayer = pokemonEntity.server?.playerManager?.playerList?.find { player ->
-                player.name.string.equals(spawnerName, ignoreCase = true)
-            }
-
-            targetPlayer?.let {
-                LangManager.send(it, langKey, replacements)
-            }
+        } else if (targetPlayer != null) {
+            LangManager.send(targetPlayer, langKey, replacements)
         }
 
         return true

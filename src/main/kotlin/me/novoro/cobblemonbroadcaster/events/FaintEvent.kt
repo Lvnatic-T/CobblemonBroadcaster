@@ -5,13 +5,14 @@ import com.cobblemon.mod.common.api.events.CobblemonEvents
 import com.cobblemon.mod.common.api.events.battles.BattleFaintedEvent
 import com.cobblemon.mod.common.api.pokemon.aspect.AspectProvider
 import com.cobblemon.mod.common.api.reactive.ObservableSubscription
+import com.cobblemon.mod.common.battles.actor.PlayerBattleActor
 import me.novoro.cobblemonbroadcaster.config.BroadcastConfig
 import me.novoro.cobblemonbroadcaster.util.BlacklistedWorlds
 import me.novoro.cobblemonbroadcaster.util.LabelHelper
 import me.novoro.cobblemonbroadcaster.util.LangManager
 import me.novoro.cobblemonbroadcaster.util.SimpleLogger
 import net.minecraft.server.MinecraftServer
-import net.minecraft.server.world.ServerWorld
+import net.minecraft.server.network.ServerPlayerEntity
 
 class FaintEvent(private val server: MinecraftServer) {
 
@@ -33,12 +34,17 @@ class FaintEvent(private val server: MinecraftServer) {
             if (pokemon.isPlayerOwned() || pokemon.isNPCOwned() || !pokemon.isWild()) return@subscribe
             if (faintedPokemonCache.contains(pokemon.uuid.toString())) return@subscribe
 
-            // Actually check for the player(s), and not the Pokémon...
-            val player = event.battle.players.firstOrNull() ?: return@subscribe
+            // Use the source of the faint, or the only player in a solo battle
+            val participants = event.battle.playerUUIDs.toSet()
+            if (participants.isEmpty()) return@subscribe
+            val source = event.context?.origin?.actor as? PlayerBattleActor
+            val playerId = if (source != null) source.uuid.takeIf { it in participants }
+            else participants.singleOrNull()
+            val player = playerId?.let { server.playerManager.getPlayer(it) }
 
             // Blacklist Stuff
-            val world = player.world as? ServerWorld
-            val worldName = world?.registryKey?.value.toString()
+            val world = event.killed.entity?.world ?: player?.world ?: return@subscribe
+            val worldName = world.registryKey.value.toString()
             if (BlacklistedWorlds.isBlacklisted(worldName)) {
                 return@subscribe
             }
@@ -54,22 +60,22 @@ class FaintEvent(private val server: MinecraftServer) {
             allIdentifiers.addAll(aspects)
             allIdentifiers.addAll(labels)
 
-            SimpleLogger.debug("Pokemon ${pokemon.species.name} killed by ${player.name.string} has aspects: $aspects, labels: $labels")
+            SimpleLogger.debug("Pokemon ${pokemon.species.name} fainted in battle with ${player?.name?.string ?: "Unknown"} has aspects: $aspects, labels: $labels")
 
             // Dynamically check user-defined aspects first
             BroadcastConfig.categories.forEach { customCategory ->
                 if (customCategory !in setOf("shiny", "legendary", "mythical", "ultrabeast")) {
                     if (customCategory in allIdentifiers) {
-                        if (handlePokemonCategory(pokemon, player.toString(),customCategory) { true }) return@subscribe
+                        if (handlePokemonCategory(pokemon, player, customCategory) { true }) return@subscribe
                     }
                 }
             }
 
             // Check categories with guard clauses in priority order
-            if (handlePokemonCategory(pokemon, player.toString(), "mythical") { pokemon.isMythical() }) return@subscribe
-            if (handlePokemonCategory(pokemon, player.toString(),"legendary") { pokemon.isLegendary() }) return@subscribe
-            if (handlePokemonCategory(pokemon, player.toString(),"ultrabeast") { pokemon.isUltraBeast() }) return@subscribe
-            if (handlePokemonCategory(pokemon, player.toString(),"shiny") { pokemon.shiny }) return@subscribe
+            if (handlePokemonCategory(pokemon, player, "mythical") { pokemon.isMythical() }) return@subscribe
+            if (handlePokemonCategory(pokemon, player, "legendary") { pokemon.isLegendary() }) return@subscribe
+            if (handlePokemonCategory(pokemon, player, "ultrabeast") { pokemon.isUltraBeast() }) return@subscribe
+            if (handlePokemonCategory(pokemon, player, "shiny") { pokemon.shiny }) return@subscribe
 
             // Add the Pokémon to the cache
             faintedPokemonCache.add(pokemon.uuid.toString())
@@ -78,7 +84,7 @@ class FaintEvent(private val server: MinecraftServer) {
 
     private fun handlePokemonCategory(
         pokemon: com.cobblemon.mod.common.pokemon.Pokemon,
-        playerName: String?,
+        targetPlayer: ServerPlayerEntity?,
         category: String,
         condition: () -> Boolean
     ): Boolean {
@@ -88,7 +94,8 @@ class FaintEvent(private val server: MinecraftServer) {
 
         val langKey = "$category.FaintMessage"
         val replacements = mapOf(
-            "pokemon" to pokemon.species.name
+            "pokemon" to pokemon.species.name,
+            "player" to (targetPlayer?.name?.string ?: "Unknown")
         )
 
         val isGlobalAlert = BroadcastConfig.isGlobal(category)
@@ -97,10 +104,8 @@ class FaintEvent(private val server: MinecraftServer) {
             server.playerManager.playerList.forEach { player ->
                 LangManager.send(player, langKey, replacements)
             }
-        } else if (playerName != null) {
-            server.playerManager.playerList
-                .find { it.name.string.equals(playerName, ignoreCase = true) }
-                ?.let { LangManager.send(it, langKey, replacements) }
+        } else if (targetPlayer != null) {
+            LangManager.send(targetPlayer, langKey, replacements)
         }
 
         return true

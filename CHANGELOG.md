@@ -6,4 +6,5 @@
 - Updated Fabric Loom, Loader, API & Kotlin
 - Restored Gradle wrapper using Gradle 8.14.3
 ## General
+- Fixed private notification routing & PokéSnack player attribution
 - Reworked config loading & preserved active settings on reload failure
