@@ -13,15 +13,20 @@ import me.novoro.cobblemonbroadcaster.util.LangManager
 import me.novoro.cobblemonbroadcaster.util.SimpleLogger
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.network.ServerPlayerEntity
+import java.util.UUID
+import java.util.concurrent.TimeUnit
 
 class FaintEvent(private val server: MinecraftServer) {
 
     // Cache to avoid duplicate announcements
-    private val faintedPokemonCache = mutableSetOf<String>()
+    private data class FaintKey(val battle: UUID, val pokemon: UUID, val turn: Int)
+    private val faintedPokemonCache = linkedMapOf<FaintKey, Long>()
+    private val cacheDuration = TimeUnit.SECONDS.toNanos(10)
     private var faintEvent: ObservableSubscription<BattleFaintedEvent>? = null
 
     fun unsubscribe() {
         faintEvent?.unsubscribe()
+        faintedPokemonCache.clear()
     }
 
     init {
@@ -29,10 +34,10 @@ class FaintEvent(private val server: MinecraftServer) {
 
             val pokemon = event.killed.effectedPokemon
 
-            // Ensure the Pokémon is wild and not already processed
+            // Ensure the Pokémon is wild
             // why tf does isNPCOwned() get ignored if not accompanied with !isWild()!!!
+            // I have no idea - Lvnatic
             if (pokemon.isPlayerOwned() || pokemon.isNPCOwned() || !pokemon.isWild()) return@subscribe
-            if (faintedPokemonCache.contains(pokemon.uuid.toString())) return@subscribe
 
             // Use the source of the faint, or the only player in a solo battle
             val participants = event.battle.playerUUIDs.toSet()
@@ -66,24 +71,21 @@ class FaintEvent(private val server: MinecraftServer) {
             BroadcastConfig.categories.forEach { customCategory ->
                 if (customCategory !in setOf("shiny", "legendary", "mythical", "ultrabeast")) {
                     if (customCategory in allIdentifiers) {
-                        if (handlePokemonCategory(pokemon, player, customCategory) { true }) return@subscribe
+                        if (handlePokemonCategory(event, player, customCategory) { true }) return@subscribe
                     }
                 }
             }
 
             // Check categories with guard clauses in priority order
-            if (handlePokemonCategory(pokemon, player, "mythical") { pokemon.isMythical() }) return@subscribe
-            if (handlePokemonCategory(pokemon, player, "legendary") { pokemon.isLegendary() }) return@subscribe
-            if (handlePokemonCategory(pokemon, player, "ultrabeast") { pokemon.isUltraBeast() }) return@subscribe
-            if (handlePokemonCategory(pokemon, player, "shiny") { pokemon.shiny }) return@subscribe
-
-            // Add the Pokémon to the cache
-            faintedPokemonCache.add(pokemon.uuid.toString())
+            if (handlePokemonCategory(event, player, "mythical") { pokemon.isMythical() }) return@subscribe
+            if (handlePokemonCategory(event, player, "legendary") { pokemon.isLegendary() }) return@subscribe
+            if (handlePokemonCategory(event, player, "ultrabeast") { pokemon.isUltraBeast() }) return@subscribe
+            if (handlePokemonCategory(event, player, "shiny") { pokemon.shiny }) return@subscribe
         }
     }
 
     private fun handlePokemonCategory(
-        pokemon: com.cobblemon.mod.common.pokemon.Pokemon,
+        event: BattleFaintedEvent,
         targetPlayer: ServerPlayerEntity?,
         category: String,
         condition: () -> Boolean
@@ -93,12 +95,19 @@ class FaintEvent(private val server: MinecraftServer) {
         }
 
         val langKey = "$category.FaintMessage"
+        val isGlobalAlert = BroadcastConfig.isGlobal(category)
+        if (LangManager.getLang(langKey).isNullOrBlank()) return true
+        if (isGlobalAlert && server.playerManager.playerList.isEmpty()) return true
+        if (!isGlobalAlert && targetPlayer == null) return true
+
+        val pokemon = event.killed.effectedPokemon
+        val key = FaintKey(event.battle.battleId, pokemon.uuid, event.battle.turn)
+        if (isDuplicate(key)) return true
+
         val replacements = mapOf(
             "pokemon" to pokemon.species.name,
             "player" to (targetPlayer?.name?.string ?: "Unknown")
         )
-
-        val isGlobalAlert = BroadcastConfig.isGlobal(category)
 
         if (isGlobalAlert) {
             server.playerManager.playerList.forEach { player ->
@@ -109,5 +118,19 @@ class FaintEvent(private val server: MinecraftServer) {
         }
 
         return true
+    }
+
+    private fun isDuplicate(key: FaintKey): Boolean {
+        val now = System.nanoTime()
+        val entries = faintedPokemonCache.entries.iterator()
+        while (entries.hasNext()) {
+            if (now - entries.next().value < cacheDuration) break
+            entries.remove()
+        }
+
+        if (key in faintedPokemonCache) return true
+        if (faintedPokemonCache.size >= 1024) faintedPokemonCache.remove(faintedPokemonCache.keys.first())
+        faintedPokemonCache[key] = now
+        return false
     }
 }
