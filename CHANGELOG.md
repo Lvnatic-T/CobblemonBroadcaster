@@ -9,3 +9,7 @@
 - Limited faint event caching & updated cleanup & identifiers
 - Fixed private notification routing & PokéSnack player attribution
 - Reworked config loading & preserved active settings on reload failure
+- Unified category disabling & optional message handling across events
+
+## Broadcasting
+- Species, Labels & Aspects are now all fully supported

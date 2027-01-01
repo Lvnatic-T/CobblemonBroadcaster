@@ -3,16 +3,11 @@ package me.novoro.cobblemonbroadcaster.events
 import com.cobblemon.mod.common.api.Priority
 import com.cobblemon.mod.common.api.events.CobblemonEvents
 import com.cobblemon.mod.common.api.events.battles.BattleFaintedEvent
-import com.cobblemon.mod.common.api.pokemon.aspect.AspectProvider
 import com.cobblemon.mod.common.api.reactive.ObservableSubscription
 import com.cobblemon.mod.common.battles.actor.PlayerBattleActor
-import me.novoro.cobblemonbroadcaster.config.BroadcastConfig
 import me.novoro.cobblemonbroadcaster.util.BlacklistedWorlds
-import me.novoro.cobblemonbroadcaster.util.LabelHelper
-import me.novoro.cobblemonbroadcaster.util.LangManager
-import me.novoro.cobblemonbroadcaster.util.SimpleLogger
+import me.novoro.cobblemonbroadcaster.util.NotificationManager
 import net.minecraft.server.MinecraftServer
-import net.minecraft.server.network.ServerPlayerEntity
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -59,65 +54,10 @@ class FaintEvent(private val server: MinecraftServer) {
             val isBoss = nbt.getBoolean("boss")
             if (isBoss) return@subscribe
 
-            val aspects = AspectProvider.providers.flatMap { it.provide(pokemon) }
-            val labels = LabelHelper.filterValidLabels(pokemon.species.labels.map { it })
-            val allIdentifiers = mutableSetOf<String>()
-            allIdentifiers.addAll(aspects)
-            allIdentifiers.addAll(labels)
-
-            SimpleLogger.debug("Pokemon ${pokemon.species.name} fainted in battle with ${player?.name?.string ?: "Unknown"} has aspects: $aspects, labels: $labels")
-
-            // Dynamically check user-defined aspects first
-            BroadcastConfig.categories.forEach { customCategory ->
-                if (customCategory !in setOf("shiny", "legendary", "mythical", "ultrabeast")) {
-                    if (customCategory in allIdentifiers) {
-                        if (handlePokemonCategory(event, player, customCategory) { true }) return@subscribe
-                    }
-                }
-            }
-
-            // Check categories with guard clauses in priority order
-            if (handlePokemonCategory(event, player, "mythical") { pokemon.isMythical() }) return@subscribe
-            if (handlePokemonCategory(event, player, "legendary") { pokemon.isLegendary() }) return@subscribe
-            if (handlePokemonCategory(event, player, "ultrabeast") { pokemon.isUltraBeast() }) return@subscribe
-            if (handlePokemonCategory(event, player, "shiny") { pokemon.shiny }) return@subscribe
+            NotificationManager.send(server, pokemon, player, "FaintMessage", canSend = {
+                !isDuplicate(FaintKey(event.battle.battleId, pokemon.uuid, event.battle.turn))
+            })
         }
-    }
-
-    private fun handlePokemonCategory(
-        event: BattleFaintedEvent,
-        targetPlayer: ServerPlayerEntity?,
-        category: String,
-        condition: () -> Boolean
-    ): Boolean {
-        if (!condition()) {
-            return false
-        }
-
-        val langKey = "$category.FaintMessage"
-        if (LangManager.getLang(langKey) == null) return false
-        val isGlobalAlert = BroadcastConfig.isGlobal(category)
-        if (isGlobalAlert && server.playerManager.playerList.isEmpty()) return true
-        if (!isGlobalAlert && targetPlayer == null) return true
-
-        val pokemon = event.killed.effectedPokemon
-        val key = FaintKey(event.battle.battleId, pokemon.uuid, event.battle.turn)
-        if (isDuplicate(key)) return true
-
-        val replacements = mapOf(
-            "pokemon" to pokemon.species.name,
-            "player" to (targetPlayer?.name?.string ?: "Unknown")
-        )
-
-        if (isGlobalAlert) {
-            server.playerManager.playerList.forEach { player ->
-                LangManager.send(player, langKey, replacements)
-            }
-        } else if (targetPlayer != null) {
-            LangManager.send(targetPlayer, langKey, replacements)
-        }
-
-        return true
     }
 
     private fun isDuplicate(key: FaintKey): Boolean {
