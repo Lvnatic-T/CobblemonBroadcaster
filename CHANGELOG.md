@@ -10,7 +10,7 @@
 - Fixed private notification routing & PokéSnack player attribution
 - Reworked config loading & preserved active settings on reload failure
 - Unified category disabling & optional message handling across events
-
+- Implemented configurable notification priorities with per-player selection
 ## Broadcasting
 - Added configurable species, forms, labels & aspects support
 - 

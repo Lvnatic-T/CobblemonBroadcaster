@@ -47,6 +47,7 @@ object BroadcastConfig {
                 require(section is Map<*, *>) { "Expected a section for $name" }
                 for ((key, value) in section) {
                     when (key) {
+                        "Priority" -> require(value is Int) { "$name.$key must be a 32-bit integer" }
                         "Match-Type" -> {
                             val type = (value as? String)?.trim()
                             matchTypes[name] = MatchType.entries.firstOrNull { it.name.equals(type, ignoreCase = true) }
@@ -61,7 +62,10 @@ object BroadcastConfig {
                 result[name] = section
             }
             require(result.isNotEmpty()) { "No categories found" }
-            result
+
+            // Equal priorities keep their order in config.yml
+            result.entries.sortedByDescending { it.value["Priority"] as? Int ?: 0 }
+                .associate { it.key to it.value }
         }
 
         val worlds = read(File(folder, "world-blacklist.yml")) { yaml ->

@@ -6,10 +6,9 @@ import me.novoro.cobblemonbroadcaster.config.BroadcastConfig.MatchType
 
 object PokemonMatcher {
 
-    // Check custom categories first, then the original categories in priority order
-    private val defaults = listOf("mythical", "legendary", "ultrabeast", "shiny")
+    data class Matches(val privateCategory: String?, val globalCategory: String?)
 
-    fun findCategory(pokemon: Pokemon, message: String): String? {
+    fun findCategories(pokemon: Pokemon, message: String): Matches {
         val species = pokemon.species.resourceIdentifier
         val form = pokemon.form
         val aspects = pokemon.aspects.mapTo(mutableSetOf()) { it.lowercase() }
@@ -19,13 +18,9 @@ object PokemonMatcher {
 
         SimpleLogger.debug("Pokemon $species ($message) has form: ${form.name}, aspects: $aspects, labels: $labels")
 
-        var selected: String? = null
-        var priority = defaults.size
+        var privateCategory: String? = null
         for (category in BroadcastConfig.categories) {
             val name = category.lowercase()
-            val index = defaults.indexOf(name)
-            if (index >= priority) continue
-
             val matches = when (BroadcastConfig.matchType(category)) {
                 MatchType.ASPECT -> name in aspects
                 MatchType.LABEL -> name in labels || (name == "ultrabeast" && "ultra_beast" in labels)
@@ -39,11 +34,11 @@ object PokemonMatcher {
                 }
             }
             if (!matches || LangManager.getLang("$category.$message") == null) continue
-            if (index == -1) return category
 
-            selected = category
-            priority = index
+            // The first global match covers everyone without a higher-priority private match
+            if (BroadcastConfig.isGlobal(category)) return Matches(privateCategory, category)
+            if (privateCategory == null) privateCategory = category
         }
-        return selected
+        return Matches(privateCategory, null)
     }
 }
