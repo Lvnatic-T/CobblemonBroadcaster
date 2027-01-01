@@ -5,7 +5,7 @@ import com.cobblemon.mod.common.api.events.CobblemonEvents
 import com.cobblemon.mod.common.api.events.battles.BattleFaintedEvent
 import com.cobblemon.mod.common.api.pokemon.aspect.AspectProvider
 import com.cobblemon.mod.common.api.reactive.ObservableSubscription
-import me.novoro.cobblemonbroadcaster.config.Configuration
+import me.novoro.cobblemonbroadcaster.config.BroadcastConfig
 import me.novoro.cobblemonbroadcaster.util.BlacklistedWorlds
 import me.novoro.cobblemonbroadcaster.util.LabelHelper
 import me.novoro.cobblemonbroadcaster.util.LangManager
@@ -13,7 +13,7 @@ import me.novoro.cobblemonbroadcaster.util.SimpleLogger
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.world.ServerWorld
 
-class FaintEvent(private val config: Configuration, private val server: MinecraftServer) {
+class FaintEvent(private val server: MinecraftServer) {
 
     // Cache to avoid duplicate announcements
     private val faintedPokemonCache = mutableSetOf<String>()
@@ -57,7 +57,7 @@ class FaintEvent(private val config: Configuration, private val server: Minecraf
             SimpleLogger.debug("Pokemon ${pokemon.species.name} killed by ${player.name.string} has aspects: $aspects, labels: $labels")
 
             // Dynamically check user-defined aspects first
-            config.keys.forEach { customCategory ->
+            BroadcastConfig.categories.forEach { customCategory ->
                 if (customCategory !in setOf("shiny", "legendary", "mythical", "ultrabeast")) {
                     if (customCategory in allIdentifiers) {
                         if (handlePokemonCategory(pokemon, player.toString(),customCategory) { true }) return@subscribe
@@ -91,7 +91,7 @@ class FaintEvent(private val config: Configuration, private val server: Minecraf
             "pokemon" to pokemon.species.name
         )
 
-        val isGlobalAlert = config.getBoolean("$category.Global-Alert", true)
+        val isGlobalAlert = BroadcastConfig.isGlobal(category)
 
         if (isGlobalAlert) {
             server.playerManager.playerList.forEach { player ->

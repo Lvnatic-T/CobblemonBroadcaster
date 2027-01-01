@@ -5,3 +5,5 @@
 - Added minor source compatibility fixes
 - Updated Fabric Loom, Loader, API & Kotlin
 - Restored Gradle wrapper using Gradle 8.14.3
+## General
+- Reworked config loading & preserved active settings on reload failure

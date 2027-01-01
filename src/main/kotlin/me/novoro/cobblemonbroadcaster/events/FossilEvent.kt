@@ -6,7 +6,7 @@ import com.cobblemon.mod.common.api.events.pokemon.FossilRevivedEvent
 import com.cobblemon.mod.common.api.pokemon.aspect.AspectProvider
 import com.cobblemon.mod.common.api.reactive.ObservableSubscription
 import com.cobblemon.mod.common.pokemon.Pokemon
-import me.novoro.cobblemonbroadcaster.config.Configuration
+import me.novoro.cobblemonbroadcaster.config.BroadcastConfig
 import me.novoro.cobblemonbroadcaster.util.BlacklistedWorlds
 import me.novoro.cobblemonbroadcaster.util.LabelHelper
 import me.novoro.cobblemonbroadcaster.util.LangManager
@@ -14,7 +14,7 @@ import me.novoro.cobblemonbroadcaster.util.SimpleLogger
 import net.minecraft.server.network.ServerPlayerEntity
 import net.minecraft.server.world.ServerWorld
 
-class FossilEvent(private val config: Configuration) {
+class FossilEvent {
 
     private var fossilEvent: ObservableSubscription<FossilRevivedEvent>? = null
 
@@ -43,7 +43,7 @@ class FossilEvent(private val config: Configuration) {
             SimpleLogger.debug("Pokemon ${pokemon.species.name} revived by ${player.name.string} has aspects: $aspects, labels: $labels")
 
             // Dynamically check user-defined aspects first
-            config.keys.forEach { customCategory ->
+            BroadcastConfig.categories.forEach { customCategory ->
                 if (customCategory !in setOf("shiny", "legendary", "mythical", "ultrabeast")) {
                     if (customCategory in allIdentifiers) {
                         if (handleCategory(pokemon, player, customCategory) { true }) return@subscribe
@@ -69,7 +69,7 @@ class FossilEvent(private val config: Configuration) {
             return false
         }
 
-        val isEnabled = config.getBoolean("$category.enabled", true)
+        val isEnabled = BroadcastConfig.isEnabled(category)
         if (!isEnabled) return false
 
         val langKey = "$category.ReviveMessage"
@@ -78,7 +78,7 @@ class FossilEvent(private val config: Configuration) {
             "player" to player.name.string
         )
 
-        val isGlobalAlert = config.getBoolean("$category.Global-Alert", true)
+        val isGlobalAlert = BroadcastConfig.isGlobal(category)
 
         // Send message based on broadcast setting
         if (isGlobalAlert) {

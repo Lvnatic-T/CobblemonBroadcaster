@@ -1,6 +1,6 @@
 package me.novoro.cobblemonbroadcaster.events
 
-import me.novoro.cobblemonbroadcaster.config.Configuration
+import me.novoro.cobblemonbroadcaster.config.BroadcastConfig
 import com.cobblemon.mod.common.api.Priority
 import com.cobblemon.mod.common.api.events.CobblemonEvents
 import com.cobblemon.mod.common.api.events.cooking.PokeSnackSpawnPokemonEvent
@@ -20,11 +20,10 @@ import net.minecraft.server.world.ServerWorld
 import net.minecraft.util.Identifier
 import net.minecraft.util.math.BlockPos
 
-class SpawnEvent(private val config: Configuration) {
+class SpawnEvent {
 
     //TODO Add Multiple Spec-Support (Shiny Legendary, Legendary Galarian, etc.)
     //TODO Option to send it to player it spawns on vs Global
-    //TODO Load Keys in when reload
     var spawnEvent: ObservableSubscription<SpawnEvent<PokemonEntity>>? = null
     var snackSpawnEvent: ObservableSubscription<PokeSnackSpawnPokemonEvent.Post>? = null
 
@@ -68,7 +67,7 @@ class SpawnEvent(private val config: Configuration) {
         SimpleLogger.debug("Pokemon ${pokemonEntity.pokemon.species.name} spawned by ${spawnablePosition.spawner.name} has aspects: $aspects, labels: $label")
 
         // Dynamically check user-defined identifiers (aspects AND labels)
-        config.keys.forEach { customCategory ->
+        BroadcastConfig.categories.forEach { customCategory ->
             if (customCategory !in setOf("shiny", "legendary", "mythical", "ultrabeast")) {
                 if (customCategory in allIdentifiers) {
                     if (handleCategory(pokemonEntity, spawnablePosition.spawner.name, customCategory, pos, isSnack) { true }) return
@@ -113,7 +112,7 @@ class SpawnEvent(private val config: Configuration) {
             "biome" to PlaceholderUtils.getBiomeTranslatable(biomeId)
         )
 
-        val isGlobalAlert = config.getBoolean("$category.Global-Alert", true)
+        val isGlobalAlert = BroadcastConfig.isGlobal(category)
 
         // Send message based on broadcast setting
         if (isGlobalAlert || isSnack) {

@@ -1,20 +1,16 @@
 package me.novoro.cobblemonbroadcaster
 
-import com.cobblemon.mod.common.api.events.pokemon.FossilRevivedEvent
 import me.novoro.cobblemonbroadcaster.commands.BroadcastCommands
-import me.novoro.cobblemonbroadcaster.config.Configuration
-import me.novoro.cobblemonbroadcaster.config.YamlConfiguration
+import me.novoro.cobblemonbroadcaster.config.BroadcastConfig
 import me.novoro.cobblemonbroadcaster.events.CaptureEvent
 import me.novoro.cobblemonbroadcaster.events.FaintEvent
 import me.novoro.cobblemonbroadcaster.events.FossilEvent
 import me.novoro.cobblemonbroadcaster.events.SpawnEvent
-import me.novoro.cobblemonbroadcaster.util.LangManager
 import me.novoro.cobblemonbroadcaster.util.Permissions
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
 import net.fabricmc.loader.api.FabricLoader
-import net.minecraft.server.MinecraftServer
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.io.File
@@ -25,9 +21,16 @@ class CobblemonBroadcaster : ModInitializer {
 
 	override fun onInitialize() {
 		displayAsciiArt()
-		this.configManager()
+		try {
+			getOrCreateConfigurationFile("config.yml")
+			getOrCreateConfigurationFile("world-blacklist.yml")
+			BroadcastConfig.load(configFolder)
+			LOGGER.info("Configuration loaded successfully.")
+			LOGGER.info("Blacklisted worlds loaded: {}", BroadcastConfig.worlds)
+		} catch (e: Exception) {
+			LOGGER.error("Broadcasts unavailable until a successful reload: ${e.message}", e)
+		}
 		Permissions.initialize()
-		LangManager.loadConfig(mainConfig)
 		registerCommands()
 		registerServerLifecycleListeners()
 	}
@@ -42,25 +45,23 @@ class CobblemonBroadcaster : ModInitializer {
 	}
 
 	private fun registerServerLifecycleListeners() {
-		// Capture server instance and register events
-		ServerLifecycleEvents.SERVER_STARTED.register { minecraftServer ->
-			serverInstance = minecraftServer
-
-			// Register events that require the server instance
-			registerEventListeners()
+		ServerLifecycleEvents.SERVER_STARTED.register { server ->
+			spawnEvent = SpawnEvent()
+			faintEvent = FaintEvent(server)
+			captureEvent = CaptureEvent()
+			fossilEvent = FossilEvent()
+			LOGGER.info("Event listeners registered!")
 		}
-	}
 
-	fun configManager() {
-		mainConfig = getConfig("config.yml")
-		if (mainConfig == null) LOGGER.error("Failed to load main configuration. Default values will be used.")
-		else LOGGER.info("Configuration loaded successfully.")
-
-		val blacklistConfig = getConfig("world-blacklist.yml")
-		if (blacklistConfig == null) LOGGER.error("Failed to load world-blacklist.yml!")
-		else {
-			me.novoro.cobblemonbroadcaster.util.BlacklistedWorlds.load(blacklistConfig)
-			LOGGER.info("Blacklisted worlds loaded: {}", me.novoro.cobblemonbroadcaster.util.BlacklistedWorlds.getBlacklistedWorlds)
+		ServerLifecycleEvents.SERVER_STOPPING.register {
+			spawnEvent?.unsubscribe()
+			faintEvent?.unsubscribe()
+			captureEvent?.unsubscribe()
+			fossilEvent?.unsubscribe()
+			spawnEvent = null
+			faintEvent = null
+			captureEvent = null
+			fossilEvent = null
 		}
 	}
 
@@ -84,16 +85,6 @@ class CobblemonBroadcaster : ModInitializer {
 		return configFile
 	}
 
-	fun getConfig(fileName: String): Configuration? {
-		var config: Configuration? = null
-		try {
-			config = YamlConfiguration.loadConfiguration(getOrCreateConfigurationFile(fileName))
-		} catch (e: IOException) {
-			e.printStackTrace()
-		}
-		return config
-	}
-
 	/**
 	 *
 	 * Displays an ASCII Art representation of the mod's name in the log.
@@ -109,12 +100,10 @@ class CobblemonBroadcaster : ModInitializer {
 
 	companion object {
 		val LOGGER: Logger = LoggerFactory.getLogger("CobblemonBroadcaster")
-		private var mainConfig: Configuration? = null
-		private var serverInstance: MinecraftServer? = null
 		private var spawnEvent: SpawnEvent? = null
 		private var faintEvent: FaintEvent? = null
 		private var captureEvent: CaptureEvent? = null
-        private var fossilEvent: FossilEvent? = null
+		private var fossilEvent: FossilEvent? = null
 
 		val configFolder: File
 			get() {
@@ -123,40 +112,16 @@ class CobblemonBroadcaster : ModInitializer {
 				return configFolder
 			}
 
-		// i hate kotlin and refuse to learn it
-		private fun registerEventListeners() {
-			if (mainConfig != null && serverInstance != null) {
-				spawnEvent?.unsubscribe()
-				faintEvent?.unsubscribe()
-				captureEvent?.unsubscribe()
-                fossilEvent?.unsubscribe()
-				spawnEvent = SpawnEvent(mainConfig!!)
-				faintEvent = FaintEvent(mainConfig!!, serverInstance!!)
-				captureEvent = CaptureEvent(mainConfig!!)
-                fossilEvent = FossilEvent(mainConfig!!)
-			} else {
-				LOGGER.error("Failed to register events: mainConfig or server is null.")
-			}
-			LOGGER.info("Event listeners registered!")
-		}
-
 		/**
-		 * Reloads configurations from the config file.
+		 * Reloads both configuration files.
 		 */
 		fun reloadConfigurations() {
 			try {
-				mainConfig = YamlConfiguration.loadConfiguration(
-					CobblemonBroadcaster().getOrCreateConfigurationFile("config.yml")
-				)
-				LangManager.loadConfig(mainConfig)
-				registerEventListeners()
+				BroadcastConfig.load(configFolder)
 				LOGGER.info("Cobblemon Broadcaster configuration reloaded successfully.")
-				val worldBlacklistConfig = YamlConfiguration.loadConfiguration(CobblemonBroadcaster().getOrCreateConfigurationFile("world-blacklist.yml"))
-				me.novoro.cobblemonbroadcaster.util.BlacklistedWorlds.load(worldBlacklistConfig)
-				LOGGER.info("Blacklisted worlds reloaded: {}", me.novoro.cobblemonbroadcaster.util.BlacklistedWorlds.getBlacklistedWorlds)
-
+				LOGGER.info("Blacklisted worlds reloaded: {}", BroadcastConfig.worlds)
 			} catch (e: Exception) {
-				LOGGER.error("Failed to reload configuration: ${e.message}", e)
+				LOGGER.error("Failed to reload configuration. Keeping previous settings: ${e.message}", e)
 				throw e
 			}
 		}
