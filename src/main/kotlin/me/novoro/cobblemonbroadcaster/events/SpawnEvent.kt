@@ -100,7 +100,7 @@ class SpawnEvent(private val config: Configuration) {
         val world = pokemonEntity.world as ServerWorld
         val biome = world.getBiome(spawnPos).value()
         val biomeRegistry = world.registryManager.get(RegistryKeys.BIOME)
-        val biomeId = biomeRegistry.getId(biome) ?: Identifier("minecraft", "plains")
+        val biomeId = biomeRegistry.getId(biome) ?: Identifier.of("minecraft", "plains")
 
         val replacements = mapOf(
             "pokemon" to pokemonEntity.pokemon.species.name,

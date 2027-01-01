@@ -37,7 +37,7 @@ class FaintEvent(private val config: Configuration, private val server: Minecraf
             val player = event.battle.players.firstOrNull() ?: return@subscribe
 
             // Blacklist Stuff
-            val world = player?.world as? ServerWorld
+            val world = player.world as? ServerWorld
             val worldName = world?.registryKey?.value.toString()
             if (BlacklistedWorlds.isBlacklisted(worldName)) {
                 return@subscribe

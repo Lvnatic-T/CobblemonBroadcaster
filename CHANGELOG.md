@@ -1,0 +1,7 @@
+## Update dev environment & dependencies
+- Updated SnakeYAML to 2.6
+- Removed unused dependencies & repos
+- Updated Cobblemon dependency to 1.8.4
+- Added minor source compatibility fixes
+- Updated Fabric Loom, Loader, API & Kotlin
+- Restored Gradle wrapper using Gradle 8.14.3
