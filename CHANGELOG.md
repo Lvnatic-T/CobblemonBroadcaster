@@ -6,11 +6,10 @@
 - Updated Fabric Loom, Loader, API & Kotlin
 - Restored Gradle wrapper using Gradle 8.14.3
 ## General
+- Added configurable species, forms, label & aspect support
 - Limited faint event caching & updated cleanup & identifiers
 - Fixed private notification routing & PokéSnack player attribution
 - Reworked config loading & preserved active settings on reload failure
 - Unified category disabling & optional message handling across events
 - Implemented configurable notification priorities with per-player selection
-## Broadcasting
-- Added configurable species, forms, labels & aspects support
-- 
+- Added combined notification categories with typed conditions, exclusions and configuration validation

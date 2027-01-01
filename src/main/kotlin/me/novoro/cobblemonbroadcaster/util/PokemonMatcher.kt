@@ -20,18 +20,23 @@ object PokemonMatcher {
 
         var privateCategory: String? = null
         for (category in BroadcastConfig.categories) {
-            val name = category.lowercase()
-            val matches = when (BroadcastConfig.matchType(category)) {
-                MatchType.ASPECT -> name in aspects
-                MatchType.LABEL -> name in labels || (name == "ultrabeast" && "ultra_beast" in labels)
-                MatchType.SPECIES -> name == species.path || name == species.toString()
-                MatchType.FORM -> name == formName
-                MatchType.AUTO -> when (name) {
-                    "shiny" -> pokemon.shiny
-                    "ultrabeast" -> "ultra_beast" in labels || "ultra_beast" in aspects || name in labels || name in aspects
-                    else -> name in aspects || name in labels || name == species.path || name == species.toString()
-                            || (!isStandard && name == formName)
+            val conditions = BroadcastConfig.conditions(category)
+            if (conditions.isEmpty()) continue
+            val matches = conditions.all { condition ->
+                val name = condition.value
+                val matched = when (condition.type) {
+                    MatchType.ASPECT -> name in aspects
+                    MatchType.LABEL -> name in labels || (name == "ultrabeast" && "ultra_beast" in labels)
+                    MatchType.SPECIES -> name == species.path || name == species.toString()
+                    MatchType.FORM -> name == formName
+                    MatchType.AUTO -> when (name) {
+                        "shiny" -> pokemon.shiny
+                        "ultrabeast" -> "ultra_beast" in labels || "ultra_beast" in aspects || name in labels || name in aspects
+                        else -> name in aspects || name in labels || name == species.path || name == species.toString()
+                                || (!isStandard && name == formName)
+                    }
                 }
+                matched != condition.excluded
             }
             if (!matches || LangManager.getLang("$category.$message") == null) continue
 
