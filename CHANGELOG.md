@@ -12,4 +12,5 @@
 - Unified category disabling & optional message handling across events
 
 ## Broadcasting
-- Species, Labels & Aspects are now all fully supported
+- Added configurable species, forms, labels & aspects support
+- 

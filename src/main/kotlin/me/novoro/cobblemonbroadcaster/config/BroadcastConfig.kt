@@ -7,17 +7,23 @@ import org.yaml.snakeyaml.error.MarkedYAMLException
 import java.io.File
 
 object BroadcastConfig {
+    enum class MatchType {
+        AUTO, ASPECT, LABEL, SPECIES, FORM
+    }
+
     private data class Settings(
         val categories: Map<String, Map<*, *>>,
-        val worlds: Set<String>
+        val worlds: Set<String>,
+        val matchTypes: Map<String, MatchType>
     )
 
     @Volatile
-    private var current = Settings(emptyMap(), emptySet())
+    private var current = Settings(emptyMap(), emptySet(), emptyMap())
 
     val categories: Set<String> get() = current.categories.keys
     val worlds: Set<String> get() = current.worlds
 
+    fun matchType(category: String): MatchType = current.matchTypes[category] ?: MatchType.AUTO
     fun isGlobal(category: String): Boolean = current.categories[category]?.get("Global-Alert") as? Boolean ?: true
     fun isEnabled(category: String): Boolean = current.categories[category]?.get("enabled") as? Boolean ?: true
 
@@ -32,6 +38,7 @@ object BroadcastConfig {
      * Only replace the active settings once both files have been validated.
      */
     fun load(folder: File) {
+        val matchTypes = mutableMapOf<String, MatchType>()
         val categories = read(File(folder, "config.yml")) { yaml ->
             val result = linkedMapOf<String, Map<*, *>>()
             for ((name, section) in yaml) {
@@ -40,6 +47,11 @@ object BroadcastConfig {
                 require(section is Map<*, *>) { "Expected a section for $name" }
                 for ((key, value) in section) {
                     when (key) {
+                        "Match-Type" -> {
+                            val type = (value as? String)?.trim()
+                            matchTypes[name] = MatchType.entries.firstOrNull { it.name.equals(type, ignoreCase = true) }
+                                ?: error("$name.$key must be auto, aspect, label, species or form")
+                        }
                         "Global-Alert", "enabled" -> require(value is Boolean) { "$name.$key must be true or false" }
                         "SpawnMessage", "SpawnMessage-Snack", "CaptureMessage", "FaintMessage", "ReviveMessage" ->
                             require(value == null || value is String) { "$name.$key must be a string" }
@@ -62,7 +74,7 @@ object BroadcastConfig {
             }.toSet()
         }
 
-        current = Settings(categories, worlds)
+        current = Settings(categories, worlds, matchTypes)
     }
 
     private fun <T> read(file: File, parse: (Map<*, *>) -> T): T {
