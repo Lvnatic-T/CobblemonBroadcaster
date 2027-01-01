@@ -22,7 +22,10 @@ object BroadcastConfig {
     fun isEnabled(category: String): Boolean = current.categories[category]?.get("enabled") as? Boolean ?: true
 
     fun message(key: String): String? {
-        return current.categories[key.substringBefore('.')]?.get(key.substringAfter('.')) as? String
+        val category = key.substringBeforeLast('.')
+        if (!isEnabled(category)) return null
+        val message = current.categories[category]?.get(key.substringAfterLast('.')) as? String
+        return message?.takeIf { it.isNotBlank() }
     }
 
     /**
@@ -39,7 +42,7 @@ object BroadcastConfig {
                     when (key) {
                         "Global-Alert", "enabled" -> require(value is Boolean) { "$name.$key must be true or false" }
                         "SpawnMessage", "SpawnMessage-Snack", "CaptureMessage", "FaintMessage", "ReviveMessage" ->
-                            require(value is String) { "$name.$key must be a string" }
+                            require(value == null || value is String) { "$name.$key must be a string" }
                         else -> error("Unknown setting $name.$key")
                     }
                 }

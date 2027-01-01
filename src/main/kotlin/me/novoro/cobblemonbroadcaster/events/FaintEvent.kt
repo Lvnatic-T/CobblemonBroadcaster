@@ -95,8 +95,8 @@ class FaintEvent(private val server: MinecraftServer) {
         }
 
         val langKey = "$category.FaintMessage"
+        if (LangManager.getLang(langKey) == null) return false
         val isGlobalAlert = BroadcastConfig.isGlobal(category)
-        if (LangManager.getLang(langKey).isNullOrBlank()) return true
         if (isGlobalAlert && server.playerManager.playerList.isEmpty()) return true
         if (!isGlobalAlert && targetPlayer == null) return true
 

@@ -69,10 +69,8 @@ class FossilEvent {
             return false
         }
 
-        val isEnabled = BroadcastConfig.isEnabled(category)
-        if (!isEnabled) return false
-
         val langKey = "$category.ReviveMessage"
+        if (LangManager.getLang(langKey) == null) return false
         val replacements = mapOf(
             "pokemon" to pokemon.species.name,
             "player" to player.name.string

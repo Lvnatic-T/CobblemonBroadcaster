@@ -96,6 +96,7 @@ class SpawnEvent {
 
         val langKey = if (isSnack) "$category.SpawnMessage-Snack"
         else "$category.SpawnMessage"
+        if (LangManager.getLang(langKey) == null) return false
 
         // Get world and biome information
         val world = pokemonEntity.world as ServerWorld
