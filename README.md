@@ -92,10 +92,29 @@ Boolean `false` is invalid for a message.
 |------------------------|-------------------------------------------------------|-----------------------------------------------------------------|
 | `SpawnMessage`         | Natural spawn                                         | Player the Pokémon spawned near                                 |
 | `SpawnMessage-Snack`   | PokéSnack lure                                        | Player who placed the snack                                     |
-| `SpawnMessage-Fishing` | Pokémon reeled in with a Poké Rod                     | Player who reeled it in                                         |
+| `SpawnMessage-Fishing` | Pokémon reeled in with a Poké Rod                    | Player who reeled it in                                        |
+| `SpawnMessage-Safari`  | Haunted Monitor or sub-dungeon encounter              | Monitor user or player receiving the encounter                  |
 | `CaptureMessage`       | Successful capture by player it spawned on            | Catcher                                                         |
 | `FaintMessage`         | Wild Pokémon faints in battle by player it spawned on | Source player, or the sole participant if the source is unclear |
 | `ReviveMessage`        | Fossil revival with a known player                    | Reviver                                                         |
+
+### CobbleSafari
+
+CobbleSafari is optional. With CobbleSafari 0.4.1 installed, `SpawnMessage-Safari` covers Rotom released from Haunted Monitors and wild sub-dungeon rewards. Ordinary natural spawns in the Safari dimension still use `SpawnMessage`.
+
+```yaml
+rotom:
+  Match-Type: species
+  Global-Alert: false
+  SpawnMessage-Safari: "<yellow>You encountered <gold>{pokemon} <yellow>at {x}, {y}, {z}!"
+```
+
+Private alerts go to the player who used the monitor or received the encounter. 
+The same player is recorded for later captures and faints even if the category has no Safari message. 
+Missing or blank messages allow lower-ranked categories to supply a Safari message. 
+Doesn't fall back to `SpawnMessage`.
+
+The hooks stay disabled if CobbleSafari is absent or has a different version. The message key is valid in either case.
 
 ### When another player catches/defeats the Pokémon
 
@@ -119,16 +138,16 @@ An `Others` message can stand alone. Priority and private recipients stay the sa
 
 ## Placeholders
 
-| Placeholder         | Available in                                                                                                                                   | Meaning                                           |
-|---------------------|------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------|
-| `{pokemon}`         | All                                                                                                                                            | Pokémon Species name                              |
-| `{player}`          | All                                                                                                                                            | Player responsible for this event                 |
-| `{spawn_player}`    | `SpawnMessage`, `SpawnMessage-Snack`, `SpawnMessage-Fishing`, `CaptureMessage`, `CaptureMessageOthers`, `FaintMessage` & `FaintMessageOthers`  | Original spawn player, PokéSnack placer or angler |
-| `{ball}`            | `CaptureMessage` & `CaptureMessageOthers`                                                                                                      | Name of the ball that caught the Pokémon          |
-| `{gender}`          | `SpawnMessage`, `SpawnMessage-Snack` & `SpawnMessage-Fishing`                                                                                  | Gender symbol (male/female/none)                  |
-| `{x}`, `{y}`, `{z}` | `SpawnMessage`, `SpawnMessage-Snack` & `SpawnMessage-Fishing`                                                                                  | Coordinates of the spawn                          |
-| `{dimension}`       | `SpawnMessage`, `SpawnMessage-Snack` & `SpawnMessage-Fishing`                                                                                  | Dimension of the spawn                            |
-| `{biome}`           | `SpawnMessage`, `SpawnMessage-Snack` & `SpawnMessage-Fishing`                                                                                  | Biome of the spawn                                |
+| Placeholder         | Available in                                                                                                          | Meaning                                         |
+|---------------------|-----------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
+| `{pokemon}`         | All                                                                                                                   | Pokémon Species name                            |
+| `{player}`          | All                                                                                                                   | Player responsible for this event               |
+| `{spawn_player}`    | `SpawnMessage`, `SpawnMessage-Snack`, `SpawnMessage-Fishing`, `SpawnMessage-Safari`, `CaptureMessage`, `CaptureMessageOthers`, `FaintMessage` & `FaintMessageOthers` | Original spawn player, PokéSnack placer, angler or Safari encounter player |
+| `{ball}`            | `CaptureMessage` & `CaptureMessageOthers`                                                                             | Name of the ball that caught the Pokémon        |
+| `{gender}`          | `SpawnMessage`, `SpawnMessage-Snack`, `SpawnMessage-Fishing` & `SpawnMessage-Safari`                                                                                 | Gender symbol (male/female/none)                |
+| `{x}`, `{y}`, `{z}` | `SpawnMessage`, `SpawnMessage-Snack`, `SpawnMessage-Fishing` & `SpawnMessage-Safari`                                                                                 | Coordinates of the spawn                        |
+| `{dimension}`       | `SpawnMessage`, `SpawnMessage-Snack`, `SpawnMessage-Fishing` & `SpawnMessage-Safari`                                                                                 | Dimension of the spawn                          |
+| `{biome}`           | `SpawnMessage`, `SpawnMessage-Snack`, `SpawnMessage-Fishing` & `SpawnMessage-Safari`                                                                                 | Biome of the spawn                              |
 
 An unavailable player name displays as `Unknown`. Spawn attribution is tracked in memory even when no spawn alert is configured. A known name survives logout while the Pokémon stays loaded. Attribution can be lost when a wild Pokémon unloads, the server restarts, or the spawn came from a command. A snack placed by an offline player may only supply a UUID. A capture clears the recorded spawn. Adding `{spawn_player}` does not redirect private notifications.
 

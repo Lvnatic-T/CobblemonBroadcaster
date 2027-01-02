@@ -13,6 +13,7 @@ shiny_legendary:
   SpawnMessage: "<yellow>A shiny Legendary <gold>{pokemon} <yellow>has spawned near <gold>{player}<yellow>!"
   SpawnMessage-Snack: "<yellow>A shiny Legendary <gold>{pokemon} <yellow>was lured in by a PokéSnack!"
   SpawnMessage-Fishing: "<gold>{player} <yellow>fished up a shiny Legendary <gold>{pokemon}<yellow>!"
+  SpawnMessage-Safari: "<gold>{player} <yellow>encountered a shiny Legendary <gold>{pokemon}<yellow>!"
   FaintMessage: "<red>A shiny Legendary <dark_red>{pokemon}<red> has fainted."
   FaintMessageOthers: "<dark_red>{player} <red>defeated a shiny Legendary <dark_red>{pokemon} <red>that spawned near <dark_red>{spawn_player}<red>."
   CaptureMessage: "<gold>{player} <yellow>caught a shiny Legendary <gold>{pokemon} <yellow>with <gold>{ball}<yellow>!"
@@ -29,6 +30,7 @@ shiny_mythical:
   SpawnMessage: "<yellow>A shiny Mythical <gold>{pokemon} <yellow>has spawned near <gold>{player}<yellow>!"
   SpawnMessage-Snack: "<yellow>A shiny Mythical <gold>{pokemon} <yellow>was lured in by a PokéSnack!"
   SpawnMessage-Fishing: "<gold>{player} <yellow>fished up a shiny Mythical <gold>{pokemon}<yellow>!"
+  SpawnMessage-Safari: "<gold>{player} <yellow>encountered a shiny Mythical <gold>{pokemon}<yellow>!"
   FaintMessage: "<red>A shiny Mythical <dark_red>{pokemon}<red> has fainted."
   FaintMessageOthers: "<dark_red>{player} <red>defeated a shiny Mythical <dark_red>{pokemon} <red>that spawned near <dark_red>{spawn_player}<red>."
   CaptureMessage: "<gold>{player} <yellow>caught a shiny Mythical <gold>{pokemon} <yellow>with <gold>{ball}<yellow>!"
@@ -45,6 +47,7 @@ shiny:
   SpawnMessage: "<yellow>A shiny <gold>{pokemon} <yellow>has spawned near <gold>{player}<yellow>!"
   SpawnMessage-Snack: "<yellow>A shiny <gold>{pokemon} <yellow>was lured in by a PokéSnack!"
   SpawnMessage-Fishing: "<gold>{player} <yellow>fished up a shiny <gold>{pokemon}<yellow>!"
+  SpawnMessage-Safari: "<gold>{player} <yellow>encountered a shiny <gold>{pokemon}<yellow>!"
   FaintMessage: "<red>A shiny <dark_red>{pokemon}<red> has fainted."
   FaintMessageOthers: "<dark_red>{player} <red>defeated a shiny <dark_red>{pokemon} <red>that spawned near <dark_red>{spawn_player}<red>."
   CaptureMessage: "<gold>{player} <yellow>caught a shiny <gold>{pokemon} <yellow>with <gold>{ball}<yellow>!"
@@ -61,6 +64,7 @@ legendary:
   SpawnMessage: "<green>A Legendary <dark_green>{pokemon} <green>has spawned near <dark_green>{player}<green>!"
   SpawnMessage-Snack: "<green>A Legendary <dark_green>{pokemon} <green>was lured in by a PokéSnack!"
   SpawnMessage-Fishing: "<dark_green>{player} <green>fished up a Legendary <dark_green>{pokemon}<green>!"
+  SpawnMessage-Safari: "<dark_green>{player} <green>encountered a Legendary <dark_green>{pokemon}<green>!"
   FaintMessage: "<red>A Legendary <dark_red>{pokemon}<red> has fainted."
   FaintMessageOthers: "<dark_red>{player} <red>defeated a Legendary <dark_red>{pokemon} <red>that spawned near <dark_red>{spawn_player}<red>."
   CaptureMessage: "<dark_green>{player} <green>caught a Legendary <dark_green>{pokemon} <green>with <dark_green>{ball}<green>!"
@@ -75,6 +79,7 @@ mythical:
   SpawnMessage: "<light_purple>A Mythical <dark_purple>{pokemon} <light_purple>has spawned near <dark_purple>{player}<light_purple>!"
   SpawnMessage-Snack: "<light_purple>A Mythical <dark_purple>{pokemon} <light_purple>was lured in by a PokéSnack!"
   SpawnMessage-Fishing: "<dark_purple>{player} <light_purple>fished up a Mythical <dark_purple>{pokemon}<light_purple>!"
+  SpawnMessage-Safari: "<dark_purple>{player} <light_purple>encountered a Mythical <dark_purple>{pokemon}<light_purple>!"
   FaintMessage: "<red>A Mythical <dark_red>{pokemon}<red> has fainted."
   FaintMessageOthers: "<dark_red>{player} <red>defeated a Mythical <dark_red>{pokemon} <red>that spawned near <dark_red>{spawn_player}<red>."
   CaptureMessage: "<dark_purple>{player} <light_purple>caught a Mythical <dark_purple>{pokemon} <light_purple>with <dark_purple>{ball}<light_purple>!"
@@ -89,6 +94,7 @@ ultra_beast:
   SpawnMessage: "<aqua>An Ultra Beast <dark_aqua>{pokemon} <aqua>has spawned near <dark_aqua>{player}<aqua>!"
   SpawnMessage-Snack: "<aqua>An Ultra Beast <dark_aqua>{pokemon} <aqua>was lured in by a PokéSnack!"
   SpawnMessage-Fishing: "<dark_aqua>{player} <aqua>fished up an Ultra Beast <dark_aqua>{pokemon}<aqua>!"
+  SpawnMessage-Safari: "<dark_aqua>{player} <aqua>encountered an Ultra Beast <dark_aqua>{pokemon}<aqua>!"
   FaintMessage: "<red>An Ultra Beast <dark_red>{pokemon}<red> has fainted."
   FaintMessageOthers: "<dark_red>{player} <red>defeated an Ultra Beast <dark_red>{pokemon} <red>that spawned near <dark_red>{spawn_player}<red>."
   CaptureMessage: "<dark_aqua>{player} <aqua>caught an Ultra Beast <dark_aqua>{pokemon} <aqua>with <dark_aqua>{ball}<aqua>!"
@@ -102,6 +108,7 @@ paradox:
   SpawnMessage: "<blue>A Paradox <dark_blue>{pokemon} <blue>has spawned near <dark_blue>{player}<blue>!"
   SpawnMessage-Snack: "<blue>A Paradox <dark_blue>{pokemon} <blue>was lured in by a PokéSnack!"
   SpawnMessage-Fishing: "<dark_blue>{player} <blue>fished up a Paradox <dark_blue>{pokemon}<blue>!"
+  SpawnMessage-Safari: "<dark_blue>{player} <blue>encountered a Paradox <dark_blue>{pokemon}<blue>!"
   FaintMessage: "<red>A Paradox <dark_red>{pokemon}<red> has fainted."
   FaintMessageOthers: "<dark_red>{player} <red>defeated a Paradox <dark_red>{pokemon} <red>that spawned near <dark_red>{spawn_player}<red>."
   CaptureMessage: "<dark_blue>{player} <blue>caught a Paradox <dark_blue>{pokemon} <blue>with <dark_blue>{ball}<blue>!"
@@ -117,6 +124,7 @@ alpha:
   SpawnMessage: "<red>An Alpha <dark_red>{pokemon} <red>has spawned near <dark_red>you<red>!"
   SpawnMessage-Snack: "<red>An Alpha <dark_red>{pokemon} <red>was lured in by a PokéSnack!"
   SpawnMessage-Fishing: "<dark_red>{player} <red>fished up an Alpha <dark_red>{pokemon}<red>!"
+  SpawnMessage-Safari: "<dark_red>{player} <red>encountered an Alpha <dark_red>{pokemon}<red>!"
   ReviveMessage: "<red>An Alpha <dark_red>{pokemon} <red>was revived by <dark_red>you<red>!"
 
 ## Special categories like Powerhouse (Pseudo), Starter & rare aspects/forms/variants of Pokémon - Disabled by Default
@@ -126,6 +134,7 @@ bloodmoon:
   Match-Type: aspect
   SpawnMessage: "<light_purple>A Bloodmoon <dark_purple>{pokemon} <light_purple>has spawned near <dark_purple>{player}<light_purple>!"
   SpawnMessage-Snack: "<light_purple>A Bloodmoon <dark_purple>{pokemon} <light_purple>was lured in by a PokéSnack!"
+  SpawnMessage-Safari: "<dark_purple>{player} <light_purple>encountered a Bloodmoon <dark_purple>{pokemon}<light_purple>!"
   FaintMessage: "<red>A Bloodmoon <dark_red>{pokemon}<red> has fainted."
   FaintMessageOthers: "<dark_red>{player} <red>defeated a Bloodmoon <dark_red>{pokemon} <red>that spawned near <dark_red>{spawn_player}<red>."
   CaptureMessage: "<dark_purple>{player} <light_purple>caught a Bloodmoon <dark_purple>{pokemon} <light_purple>with <dark_purple>{ball}<light_purple>!"
@@ -137,6 +146,7 @@ flower-eternal:
   Match-Type: aspect
   SpawnMessage: "<light_purple>An Eternal <dark_purple>{pokemon} <light_purple>has spawned near <dark_purple>{player}<light_purple>!"
   SpawnMessage-Snack: "<light_purple>An Eternal <dark_purple>{pokemon} <light_purple>was lured in by a PokéSnack!"
+  SpawnMessage-Safari: "<dark_purple>{player} <light_purple>encountered an Eternal <dark_purple>{pokemon}<light_purple>!"
   FaintMessage: "<red>An Eternal <dark_red>{pokemon}<red> has fainted."
   FaintMessageOthers: "<dark_red>{player} <red>defeated an Eternal <dark_red>{pokemon} <red>that spawned near <dark_red>{spawn_player}<red>."
   CaptureMessage: "<dark_purple>{player} <light_purple>caught an Eternal <dark_purple>{pokemon} <light_purple>with <dark_purple>{ball}<light_purple>!"
@@ -149,6 +159,7 @@ powerhouse:
   SpawnMessage: "<gold>A Powerhouse <yellow>{pokemon} <gold>has spawned near <yellow>you<gold>!"
   SpawnMessage-Snack: "<gold>A Powerhouse <yellow>{pokemon} <gold>was lured in by a PokéSnack!"
   SpawnMessage-Fishing: "<yellow>{player} <gold>fished up a Powerhouse <yellow>{pokemon}<gold>!"
+  SpawnMessage-Safari: "<yellow>{player} <gold>encountered a Powerhouse <yellow>{pokemon}<gold>!"
 
 starter:
   enabled: false
@@ -157,6 +168,7 @@ starter:
   SpawnMessage: "<green>A Starter <dark_green>{pokemon} <green>has spawned near <dark_green>you<green>!"
   SpawnMessage-Snack: "<green>A Starter <dark_green>{pokemon} <green>was lured in by a PokéSnack!"
   SpawnMessage-Fishing: "<dark_green>{player} <green>fished up a Starter <dark_green>{pokemon}<green>!"
+  SpawnMessage-Safari: "<dark_green>{player} <green>encountered a Starter <dark_green>{pokemon}<green>!"
 
 three-segment-form:
   enabled: false
@@ -164,6 +176,7 @@ three-segment-form:
   Match-Type: aspect
   SpawnMessage: "<light_purple>A Three-Segment <dark_purple>{pokemon} <light_purple>has spawned near <dark_purple>you<light_purple>!"
   SpawnMessage-Snack: "<light_purple>A Three-Segment <dark_purple>{pokemon} <light_purple>was lured in by a PokéSnack!"
+  SpawnMessage-Safari: "<dark_purple>{player} <light_purple>encountered a Three-Segment <dark_purple>{pokemon}<light_purple>!"
 
 maushold-family-three:
   enabled: false
@@ -171,6 +184,7 @@ maushold-family-three:
   Match-Type: aspect
   SpawnMessage: "<light_purple>A Family of Three <dark_purple>{pokemon} <light_purple>has spawned near <dark_purple>you<light_purple>!"
   SpawnMessage-Snack: "<light_purple>A Family of Three <dark_purple>{pokemon} <light_purple>was lured in by a PokéSnack!"
+  SpawnMessage-Safari: "<dark_purple>{player} <light_purple>encountered a Family of Three <dark_purple>{pokemon}<light_purple>!"
 
 artisan:
   enabled: false
@@ -178,6 +192,7 @@ artisan:
   Match-Type: aspect
   SpawnMessage: "<light_purple>An Artisan <dark_purple>{pokemon} <light_purple>has spawned near <dark_purple>you<light_purple>!"
   SpawnMessage-Snack: "<light_purple>An Artisan <dark_purple>{pokemon} <light_purple>was lured in by a PokéSnack!"
+  SpawnMessage-Safari: "<dark_purple>{player} <light_purple>encountered an Artisan <dark_purple>{pokemon}<light_purple>!"
 
 masterpiece:
   enabled: false
@@ -185,6 +200,7 @@ masterpiece:
   Match-Type: aspect
   SpawnMessage: "<light_purple>A Masterpiece <dark_purple>{pokemon} <light_purple>has spawned near <dark_purple>you<light_purple>!"
   SpawnMessage-Snack: "<light_purple>A Masterpiece <dark_purple>{pokemon} <light_purple>was lured in by a PokéSnack!"
+  SpawnMessage-Safari: "<dark_purple>{player} <light_purple>encountered a Masterpiece <dark_purple>{pokemon}<light_purple>!"
 
 antique:
   enabled: false
@@ -192,3 +208,4 @@ antique:
   Match-Type: aspect
   SpawnMessage: "<light_purple>An Antique <dark_purple>{pokemon} <light_purple>has spawned near <dark_purple>you<light_purple>!"
   SpawnMessage-Snack: "<light_purple>An Antique <dark_purple>{pokemon} <light_purple>was lured in by a PokéSnack!"
+  SpawnMessage-Safari: "<dark_purple>{player} <light_purple>encountered an Antique <dark_purple>{pokemon}<light_purple>!"

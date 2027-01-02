@@ -66,8 +66,9 @@ object BroadcastConfig {
                                 ?: error("$name.$key must be auto, aspect, label, species or form")
                         }
                         "Global-Alert", "enabled" -> require(value is Boolean) { "$name.$key must be true or false" }
-                        "SpawnMessage", "SpawnMessage-Snack", "SpawnMessage-Fishing", "ReviveMessage",
-                        "CaptureMessage", "CaptureMessageOthers", "FaintMessage", "FaintMessageOthers" ->
+                        "SpawnMessage", "SpawnMessage-Snack", "SpawnMessage-Fishing", "SpawnMessage-Safari",
+                        "CaptureMessage", "CaptureMessageOthers",
+                        "FaintMessage", "FaintMessageOthers", "ReviveMessage" ->
                             require(value == null || value is String) { "$name.$key must be a string" }
                         else -> error("Unknown setting $name.$key")
                     }

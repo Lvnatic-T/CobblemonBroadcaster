@@ -21,6 +21,9 @@
 			}
 		]
 	},
+	"mixins": [
+		"cobblemonbroadcaster.safari.mixins.json"
+	],
 	"depends": {
 		"java": ">=21",
 		"minecraft": "1.21.1",

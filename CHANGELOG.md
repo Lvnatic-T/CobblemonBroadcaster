@@ -6,7 +6,8 @@
 - Updated Fabric Loom, Loader, API & Kotlin
 - Restored Gradle wrapper using Gradle 8.14.3
 ## Backend Code & General Stuff
-- Updated config & moved documentation to readme
+- Added support for spawns from CobbleSafari 0.4.1
+- Updated config & moved documentation to readme.md
 - Added `{ball}` placeholder with client-side localization
 - Added configurable species, forms, label & aspect support
 - Limited faint event caching and updated cleanup & identifiers

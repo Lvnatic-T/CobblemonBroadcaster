@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "me.novoro.cobblemonbroadcaster.mixin.safari",
+  "plugin": "me.novoro.cobblemonbroadcaster.compat.SafariMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": []
+}
