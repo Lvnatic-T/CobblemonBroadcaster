@@ -1,5 +1,6 @@
 package me.novoro.cobblemonbroadcaster.config
 
+import me.novoro.cobblemonbroadcaster.util.SimpleLogger
 import org.yaml.snakeyaml.LoaderOptions
 import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.constructor.SafeConstructor
@@ -18,6 +19,8 @@ object BroadcastConfig {
         val worlds: Set<String>,
         val conditions: Map<String, List<Condition>>
     )
+
+    private var legacyNoticeShown = false
 
     @Volatile
     private var current = Settings(emptyMap(), emptySet(), emptyMap())
@@ -40,8 +43,10 @@ object BroadcastConfig {
      * Only replace the active settings once both files have been validated.
      */
     fun load(folder: File) {
+        var legacy = false
         val conditions = mutableMapOf<String, List<Condition>>()
         val categories = read(File(folder, "config.yml")) { yaml ->
+            legacy = yaml["Config-Version"] == "1.2.0"
             val result = linkedMapOf<String, Map<*, *>>()
             for ((name, section) in yaml) {
                 if (name == "Config-Version") continue
@@ -61,7 +66,8 @@ object BroadcastConfig {
                                 ?: error("$name.$key must be auto, aspect, label, species or form")
                         }
                         "Global-Alert", "enabled" -> require(value is Boolean) { "$name.$key must be true or false" }
-                        "SpawnMessage", "SpawnMessage-Snack", "CaptureMessage", "FaintMessage", "ReviveMessage" ->
+                        "SpawnMessage", "SpawnMessage-Snack", "CaptureMessage", "CaptureMessageOthers",
+                        "FaintMessage", "FaintMessageOthers", "ReviveMessage" ->
                             require(value == null || value is String) { "$name.$key must be a string" }
                         else -> error("Unknown setting $name.$key")
                     }
@@ -77,6 +83,7 @@ object BroadcastConfig {
         }
 
         val worlds = read(File(folder, "world-blacklist.yml")) { yaml ->
+            legacy = legacy || yaml["Config-Version"] == "1.2.0"
             require(yaml.containsKey("Blacklisted-Worlds")) { "Missing Blacklisted-Worlds" }
             val list = yaml["Blacklisted-Worlds"] ?: emptyList<String>()
             require(list is List<*>) { "Blacklisted-Worlds must be a list" }
@@ -87,6 +94,10 @@ object BroadcastConfig {
         }
 
         current = Settings(categories, worlds, conditions)
+        if (legacy && !legacyNoticeShown) {
+            legacyNoticeShown = true
+            SimpleLogger.info("Loaded a 1.2.0 configuration. Existing files are preserved. Equal priorities follow config.yml order.")
+        }
     }
 
     private fun parseConditions(category: String, value: Any?): List<Condition> {
@@ -155,7 +166,9 @@ object BroadcastConfig {
             val yaml = Yaml(SafeConstructor(options))
             val data = file.inputStream().use { yaml.load<Any?>(it) }
             require(data is Map<*, *>) { "Expected a YAML mapping" }
-            require(data["Config-Version"] == "1.2.0") { "Expected Config-Version: 1.2.0" }
+            require(data["Config-Version"] == "2.0.0" || data["Config-Version"] == "1.2.0") {
+                "Expected Config-Version: 2.0.0 or 1.2.0"
+            }
             return parse(data)
         } catch (e: MarkedYAMLException) {
             val line = e.problemMark?.let { " at line ${it.line + 1}" } ?: ""

@@ -18,13 +18,13 @@ import java.util.UUID
 
 class SpawnEvent {
 
-    //TODO Add Multiple Spec-Support (Shiny Legendary, Legendary Galarian, etc.)
     var spawnEvent: ObservableSubscription<SpawnEvent<PokemonEntity>>? = null
     var snackSpawnEvent: ObservableSubscription<PokeSnackSpawnPokemonEvent.Post>? = null
 
     fun unsubscribe() {
         spawnEvent?.unsubscribe()
         snackSpawnEvent?.unsubscribe()
+        NotificationManager.clearSpawns()
     }
 
     init {
@@ -48,6 +48,7 @@ class SpawnEvent {
         if (BlacklistedWorlds.isBlacklisted(worldName)) return
 
         val targetPlayer = playerId?.let { world.server.playerManager.getPlayer(it) }
+        NotificationManager.recordSpawn(pokemonEntity.pokemon, playerId, targetPlayer)
         val message = if (isSnack) "SpawnMessage-Snack" else "SpawnMessage"
         NotificationManager.send(world.server, pokemonEntity.pokemon, targetPlayer, message) {
             val spawnPos = spawnablePosition.position

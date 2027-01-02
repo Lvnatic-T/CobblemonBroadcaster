@@ -5,11 +5,20 @@
 - Added minor source compatibility fixes
 - Updated Fabric Loom, Loader, API & Kotlin
 - Restored Gradle wrapper using Gradle 8.14.3
-## General
+## Backend Code & General Stuff
+- Added `{ball}` placeholder with client-side localization
 - Added configurable species, forms, label & aspect support
 - Limited faint event caching & updated cleanup & identifiers
 - Fixed private notification routing & PokéSnack player attribution
 - Reworked config loading & preserved active settings on reload failure
 - Unified category disabling & optional message handling across events
 - Implemented configurable notification priorities with per-player selection
+- Updated configuration version to 2.0.0 (backwards compatible with 1.2.0)
+- Added temporary spawn player tracking for natural & PokéSnack spawns
+- Added `{spawn_player}` placeholder to identify the original spawn player
+- Added automatic message fallback for missing or unknown spawn players
+- Added optional notifications for Alpha, Powerhouse, Starter & rare Pokémon variants
+- Overhauled default configurations with new categories, priorities & matching conditions
+- Added README with configuration examples, available placeholders & matching documentation
+- Added `CaptureMessageOthers` & `FaintMessageOthers` for events involving different players
 - Added combined notification categories with typed conditions, exclusions and configuration validation

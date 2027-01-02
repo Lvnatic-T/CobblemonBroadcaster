@@ -26,7 +26,10 @@ class CaptureEvent {
             val world = player.world as? ServerWorld ?: return@subscribe
             if (BlacklistedWorlds.isBlacklisted(world.registryKey.value.toString())) return@subscribe
 
-            NotificationManager.send(world.server, pokemon, player, "CaptureMessage")
+            NotificationManager.send(world.server, pokemon, player, "CaptureMessage") {
+                val ball = event.pokeBallEntity.pokeBall.item()
+                mapOf("ball" to "<lang:${ball.translationKey}>")
+            }
         }
     }
 }

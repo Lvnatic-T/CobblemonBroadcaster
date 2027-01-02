@@ -6,9 +6,9 @@ import me.novoro.cobblemonbroadcaster.config.BroadcastConfig.MatchType
 
 object PokemonMatcher {
 
-    data class Matches(val privateCategory: String?, val globalCategory: String?)
+    data class Matches(val privateKey: String?, val globalKey: String?)
 
-    fun findCategories(pokemon: Pokemon, message: String): Matches {
+    fun findMessages(pokemon: Pokemon, message: String, otherPlayer: Boolean = false): Matches {
         val species = pokemon.species.resourceIdentifier
         val form = pokemon.form
         val aspects = pokemon.aspects.mapTo(mutableSetOf()) { it.lowercase() }
@@ -18,7 +18,7 @@ object PokemonMatcher {
 
         SimpleLogger.debug("Pokemon $species ($message) has form: ${form.name}, aspects: $aspects, labels: $labels")
 
-        var privateCategory: String? = null
+        var privateKey: String? = null
         for (category in BroadcastConfig.categories) {
             val conditions = BroadcastConfig.conditions(category)
             if (conditions.isEmpty()) continue
@@ -38,12 +38,19 @@ object PokemonMatcher {
                 }
                 matched != condition.excluded
             }
-            if (!matches || LangManager.getLang("$category.$message") == null) continue
+            if (!matches) continue
+
+            val key = "$category.$message"
+            val selected = when {
+                otherPlayer && LangManager.getLang("${key}Others") != null -> "${key}Others"
+                LangManager.getLang(key) != null -> key
+                else -> continue
+            }
 
             // The first global match covers everyone without a higher-priority private match
-            if (BroadcastConfig.isGlobal(category)) return Matches(privateCategory, category)
-            if (privateCategory == null) privateCategory = category
+            if (BroadcastConfig.isGlobal(category)) return Matches(privateKey, selected)
+            if (privateKey == null) privateKey = selected
         }
-        return Matches(privateCategory, null)
+        return Matches(privateKey, null)
     }
 }

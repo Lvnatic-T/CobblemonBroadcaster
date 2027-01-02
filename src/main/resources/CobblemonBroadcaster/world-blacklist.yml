@@ -1,5 +1,4 @@
-# DON'T TOUCH Config-Version OR THINGS WILL BREAK
-Config-Version: 1.2.0
-# Worlds that should not have any broadcasts
+Config-Version: 2.0.0
+# A guide to all options is available at https://github.com/Lvnatic-T/CobblemonBroadcaster/blob/main/README.md#configuration
 Blacklisted-Worlds:
   - "minecraft:test_world"
