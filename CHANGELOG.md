@@ -1,24 +1,28 @@
-## Update dev environment & dependencies
+## Dev environment & dependencies
 - Updated SnakeYAML to 2.6
+- Added minor source compatibility fixes
 - Removed unused dependencies & repos
 - Updated Cobblemon dependency to 1.8.4
-- Added minor source compatibility fixes
 - Updated Fabric Loom, Loader, API & Kotlin
 - Restored Gradle wrapper using Gradle 8.14.3
 ## Backend Code & General Stuff
+- Updated config & moved documentation to readme
 - Added `{ball}` placeholder with client-side localization
 - Added configurable species, forms, label & aspect support
-- Limited faint event caching & updated cleanup & identifiers
+- Limited faint event caching and updated cleanup & identifiers
 - Fixed private notification routing & PokéSnack player attribution
+- Added `SpawnMessage-Fishing` for dedicated fishing notifications
 - Reworked config loading & preserved active settings on reload failure
 - Unified category disabling & optional message handling across events
 - Implemented configurable notification priorities with per-player selection
 - Updated configuration version to 2.0.0 (backwards compatible with 1.2.0)
 - Added temporary spawn player tracking for natural & PokéSnack spawns
+- Fixed missing player attribution for Pokémon encountered through fishing
 - Added `{spawn_player}` placeholder to identify the original spawn player
 - Added automatic message fallback for missing or unknown spawn players
 - Added optional notifications for Alpha, Powerhouse, Starter & rare Pokémon variants
 - Overhauled default configurations with new categories, priorities & matching conditions
+- Added fishing support for private notifications & subsequent capture and faint messages
 - Added README with configuration examples, available placeholders & matching documentation
 - Added `CaptureMessageOthers` & `FaintMessageOthers` for events involving different players
 - Added combined notification categories with typed conditions, exclusions and configuration validation

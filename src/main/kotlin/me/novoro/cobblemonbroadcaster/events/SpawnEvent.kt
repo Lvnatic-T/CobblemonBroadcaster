@@ -4,7 +4,9 @@ import com.cobblemon.mod.common.api.Priority
 import com.cobblemon.mod.common.api.events.CobblemonEvents
 import com.cobblemon.mod.common.api.events.cooking.PokeSnackSpawnPokemonEvent
 import com.cobblemon.mod.common.api.events.entity.SpawnEvent
+import com.cobblemon.mod.common.api.events.fishing.BobberSpawnPokemonEvent
 import com.cobblemon.mod.common.api.reactive.ObservableSubscription
+import com.cobblemon.mod.common.api.spawning.fishing.FishingSpawnCause
 import com.cobblemon.mod.common.api.spawning.position.SpawnablePosition
 import com.cobblemon.mod.common.api.spawning.spawner.PlayerSpawner
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
@@ -20,28 +22,34 @@ class SpawnEvent {
 
     var spawnEvent: ObservableSubscription<SpawnEvent<PokemonEntity>>? = null
     var snackSpawnEvent: ObservableSubscription<PokeSnackSpawnPokemonEvent.Post>? = null
+    var fishingSpawnEvent: ObservableSubscription<BobberSpawnPokemonEvent.Post>? = null
 
     fun unsubscribe() {
         spawnEvent?.unsubscribe()
         snackSpawnEvent?.unsubscribe()
+        fishingSpawnEvent?.unsubscribe()
         NotificationManager.clearSpawns()
     }
 
     init {
         spawnEvent = CobblemonEvents.POKEMON_ENTITY_SPAWN.subscribe(priority = Priority.LOWEST) { event ->
-            // Ignore PokéSnacks - They don't have any aspects influenced by the snack in this event
-            // Also ignore cancelled events - The Pokémon didn't fully spawn
-            if (event.spawnablePosition.spawner.name.startsWith("poke_snack")
-                || event.isCanceled) return@subscribe
+            // Apparently both PokéSnacks and fishing have their own post events smh
+            val position = event.spawnablePosition
+            if (event.isCanceled || position.cause is FishingSpawnCause
+                || position.spawner.name.startsWith("poke_snack")) return@subscribe
 
-            handleSpawn(event.entity, event.spawnablePosition, (event.spawnablePosition.spawner as? PlayerSpawner)?.uuid)
+            handleSpawn(event.entity, position, (position.spawner as? PlayerSpawner)?.uuid, "SpawnMessage")
         }
         snackSpawnEvent = CobblemonEvents.POKE_SNACK_SPAWN_POKEMON_POST.subscribe(priority = Priority.LOWEST) { event ->
-            handleSpawn(event.pokemonEntity, event.spawnAction.spawnablePosition, event.pokeSnackBlockEntity.placedBy, true)
+            handleSpawn(event.pokemonEntity, event.spawnAction.spawnablePosition, event.pokeSnackBlockEntity.placedBy, "SpawnMessage-Snack")
+        }
+        fishingSpawnEvent = CobblemonEvents.BOBBER_SPAWN_POKEMON_POST.subscribe(priority = Priority.LOWEST) { event ->
+            val position = event.spawnAction.spawnablePosition
+            handleSpawn(event.pokemon, position, position.cause.entityUUID, "SpawnMessage-Fishing")
         }
     }
 
-    private fun handleSpawn(pokemonEntity: PokemonEntity, spawnablePosition: SpawnablePosition, playerId: UUID?, isSnack: Boolean = false) {
+    private fun handleSpawn(pokemonEntity: PokemonEntity, spawnablePosition: SpawnablePosition, playerId: UUID?, message: String) {
         // Blacklist Stuff
         val world = pokemonEntity.world as? ServerWorld ?: return
         val worldName = world.registryKey.value.toString()
@@ -49,7 +57,6 @@ class SpawnEvent {
 
         val targetPlayer = playerId?.let { world.server.playerManager.getPlayer(it) }
         NotificationManager.recordSpawn(pokemonEntity.pokemon, playerId, targetPlayer)
-        val message = if (isSnack) "SpawnMessage-Snack" else "SpawnMessage"
         NotificationManager.send(world.server, pokemonEntity.pokemon, targetPlayer, message) {
             val spawnPos = spawnablePosition.position
             // Get world and biome information
